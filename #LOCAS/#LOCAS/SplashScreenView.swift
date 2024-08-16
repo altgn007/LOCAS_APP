@@ -1,0 +1,43 @@
+import SwiftUI
+
+struct SplashScreenView: View{
+    @EnvironmentObject var appState: AppState
+    @State private var isActive = false
+    @State private var size = 0.8
+    @State private var opacity = 0.5
+    
+    var body: some View {
+        if isActive {
+            launchView()
+                .environmentObject(appState)
+
+        } else {
+            VStack{
+                VStack{
+                    Image("Icon")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 150, height: 150)
+                }
+                .scaleEffect(size)
+                .opacity(opacity)
+                .onAppear{
+                    withAnimation(.easeIn(duration: 1.2)){
+                        self.size = 0.9
+                        self.opacity = 1.0
+                    }
+                }
+            }
+            .onAppear{
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    self.isActive = true
+                }
+            }
+        }
+        
+    }
+}
+
+#Preview {
+    SplashScreenView()
+}
