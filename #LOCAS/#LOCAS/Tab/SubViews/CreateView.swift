@@ -107,8 +107,9 @@ struct CreateView: View {
             return
         }
         let text = caption.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty || photo != nil else {
-            errorMessage = "Add a photo or a caption."
+        // The API requires a caption (1–500 characters); the photo is optional.
+        guard !text.isEmpty else {
+            errorMessage = "Write a caption."
             return
         }
         isSharing = true
