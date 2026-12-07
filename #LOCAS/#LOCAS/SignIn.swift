@@ -9,89 +9,95 @@ struct SignIn: View{
     @Binding var showSignUp:Bool
     @State private var errorMessage: String?
     @State var showForgotView = false
-    @State var isSignedIn = false
-    var action:() -> Void
+    @State private var isLoading = false
+    @State private var showComingSoon = false
     var body: some View{
-        if AppState().isSignedIn {
-            SignInWelcomeView()
-                .environmentObject(appState)
-        }
-        else {
-            VStack(spacing: 45){
-                TopView(title: "Welcome back", details:"Please sign in to your account")
-                InfoTF(title: "Username or Email", text: $emailOrUsername)
-                VStack(spacing: 24){
-                    PasswordTF(title: "Password", text: $password)
-                    
-                    HStack{
-                        Toggle(isOn: $Remember, label: {
-                            Text("Label")
-                        })
-                        .toggleStyle(RememberStyle())
-                        Spacer()
-                        Button(action: {
-                            showForgotView.toggle()
-                        }, label: {
-                            Text("Forget password?").bold()
-                                .font(.footnote)
-                        })
-                        .tint(.primary)
-                    }
-                }
+        VStack(spacing: 45){
+            TopView(title: "Welcome back", details:"Please sign in to your account")
+            InfoTF(title: "Username or Email", text: $emailOrUsername)
+            VStack(spacing: 24){
+                PasswordTF(title: "Password", text: $password)
                 
-                SignButton(title: "Sign in", action: {
-                    NetworkManager.shared.login(emailOrUsername: emailOrUsername, password: password) { result in
-                        DispatchQueue.main.async {
-                            switch result {
-                            case .success(let token):
-                                appState.isSignedIn = true
-                                                
-                                print("Login successful, token: \(token)")
-                            case .failure(let error):
-                                self.errorMessage = error.localizedDescription
-                                print("Login failed: \(error.localizedDescription)")
-                            }
-                        }
-                    }
-                })
-                    
-                if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                        .multilineTextAlignment(.center)
-                        .padding()
+                HStack{
+                    Toggle(isOn: $Remember, label: {
+                        Text("Label")
+                    })
+                    .toggleStyle(RememberStyle())
+                    Spacer()
+                    Button(action: {
+                        showForgotView.toggle()
+                    }, label: {
+                        Text("Forget password?").bold()
+                            .font(.footnote)
+                    })
+                    .tint(.primary)
                 }
-                OrView(title: "or")
-                HStack(spacing:65){
-                    signAccount(image: "applelogo", width:32, height: 32, action:{})
-                    signAccount(image: "envelope", width:32, height: 32, action:{})
-                    signAccount(image: "globe", width:32, height: 32, action:{})
-                    
-                    
-                }
-                Spacer()
-                Button {
-                    emailOrUsername = ""
-                    password = ""
-                    withAnimation{
-                        showSignUp .toggle()
-                    }
-                } label: {
-                    Text("Don't have an account? ***Sign up***")
-                }
-                .tint(.primary)
             }
-            .padding()
-            .sheet(isPresented: $showForgotView, content: {
-                ForgotView()
-                    .presentationDetents([.fraction(0.4)])
-            })
+            
+            SignButton(title: "Sign in", action: signIn)
+                .disabled(isLoading)
+                
+            if let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+                    .padding()
+            }
+            OrView(title: "or")
+            HStack(spacing:65){
+                signAccount(image: "applelogo", width:32, height: 32, action:{ showComingSoon = true })
+                signAccount(image: "envelope", width:32, height: 32, action:{ showComingSoon = true })
+                signAccount(image: "globe", width:32, height: 32, action:{ showComingSoon = true })
+                
+                
+            }
+            Spacer()
+            Button {
+                emailOrUsername = ""
+                password = ""
+                withAnimation{
+                    showSignUp .toggle()
+                }
+            } label: {
+                Text("Don't have an account? ***Sign up***")
+            }
+            .tint(.primary)
+        }
+        .padding()
+        .sheet(isPresented: $showForgotView, content: {
+            ForgotView()
+                .presentationDetents([.fraction(0.4)])
+        })
+        .alert("Coming soon", isPresented: $showComingSoon) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Social sign-in is not available yet. Please use your username or email.")
+        }
+    }
+
+    private func signIn() {
+        let login = emailOrUsername.trimmingCharacters(in: .whitespaces)
+        guard !login.isEmpty, !password.isEmpty else {
+            errorMessage = "Please enter your username or email and password."
+            return
+        }
+        isLoading = true
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let auth = try await NetworkManager.shared.login(emailOrUsername: login, password: password)
+                errorMessage = nil
+                appState.signIn(with: auth, remember: Remember, welcome: true)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 }
 
 #Preview {
     HomeView()
+        .environmentObject(AppState())
 }
 
 struct TopView: View{
@@ -123,7 +129,7 @@ struct InfoTF: View{
             Text(title).padding(.leading)
                 .offset(y: (isActive || !text.isEmpty) ? -50 : 0)
                 .animation(.spring, value: isActive)
-                .foregroundStyle(isActive ? .white : .secondary)
+                .foregroundStyle(isActive ? .primary : .secondary)
                 .onTapGesture {
                     isActive = true
                 }
@@ -180,7 +186,7 @@ struct signAccount: View{
     var height:CGFloat
     var action:() -> Void
     var body: some View {
-        Button(action: {}, label: {
+        Button(action: action, label: {
             Image(systemName: image).renderingMode(.template)
                 .resizable().scaledToFill()
                 .frame(width: width, height: height)

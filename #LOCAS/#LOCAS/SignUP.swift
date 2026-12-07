@@ -9,9 +9,8 @@ struct SignUP: View {
     @State private var username: String = ""
     @State private var showUsernameScreen = false
     @State private var errorMessage: String?
+    @State private var isLoading = false
     @EnvironmentObject var appState: AppState
-    
-    var action: () -> Void
     
     var body: some View {
         VStack(spacing: 45) {
@@ -20,30 +19,8 @@ struct SignUP: View {
                 InfoTF(title: "Email", text: $email)
                 PasswordCheckField(text: $password)
                 
-                SignButton(title: "Sign up", action: {
-                    if email.isEmpty || password.isEmpty {
-                        errorMessage = "Email and Password are required."
-                    } 
-                    else {
-                        NetworkManager.shared.checkEmail(email: email) { result in
-                            DispatchQueue.main.async {
-                                switch result {
-                                case .success(let isAvailable):
-                                    if isAvailable {
-                                        errorMessage = nil
-                                        showUsernameScreen = true
-                                    } else {
-                                        errorMessage = "This email is already registered. Please use a different email."
-                                        showUsernameScreen = false
-                                    }
-                                case .failure(let error):
-                                    errorMessage = error.localizedDescription
-                                    showUsernameScreen = false
-                                }
-                            }
-                        }
-                    }
-                })
+                SignButton(title: "Sign up", action: continueToUsername)
+                    .disabled(isLoading)
                 
                 if let errorMessage = errorMessage {
                     Text(errorMessage)
@@ -53,7 +30,8 @@ struct SignUP: View {
                 }
             } 
             else {
-                CreateUsernameView(email: email, password: password, username: $username)
+                CreateUsernameView(email: email.trimmingCharacters(in: .whitespaces),
+                                   password: password, username: $username)
                     .environmentObject(appState)
             }
             
@@ -71,10 +49,41 @@ struct SignUP: View {
         }
         .padding(.horizontal)
     }
+
+    private func continueToUsername() {
+        let trimmed = email.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty || password.isEmpty {
+            errorMessage = "Email and Password are required."
+            return
+        }
+        guard trimmed.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil else {
+            errorMessage = "Please enter a valid email address."
+            return
+        }
+        guard PasswordRules.isValid(password) else {
+            errorMessage = PasswordRules.message
+            return
+        }
+        isLoading = true
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                if try await NetworkManager.shared.isEmailAvailable(trimmed) {
+                    errorMessage = nil
+                    showUsernameScreen = true
+                } else {
+                    errorMessage = "This email is already registered. Please use a different email."
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
 }
 
 
 #Preview{
     HomeView()
+        .environmentObject(AppState())
 }
 

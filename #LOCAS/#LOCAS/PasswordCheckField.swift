@@ -1,4 +1,18 @@
 import SwiftUI
+
+/// The rule the backend enforces too (see RegisterDto): 8+ characters, a letter, a digit, a symbol.
+enum PasswordRules {
+    static let symbols = CharacterSet(charactersIn: "!@#%*^&$?")
+    static let message = "Password must be at least 8 characters and include a letter, a number and a symbol."
+
+    static func isValid(_ password: String) -> Bool {
+        password.count >= 8
+            && password.rangeOfCharacter(from: .letters) != nil
+            && password.rangeOfCharacter(from: .decimalDigits) != nil
+            && password.rangeOfCharacter(from: symbols) != nil
+    }
+}
+
 struct PasswordCheckField: View{
     @Binding var text: String
     @FocusState var isActive
@@ -51,7 +65,7 @@ struct PasswordCheckField: View{
                 Text("Password").padding(.horizontal)
                     .offset(y: (isActive || !text.isEmpty) ? -50 : 0)
                     .animation(.spring, value: isActive)
-                    .foregroundStyle(isActive ? .white : .secondary)
+                    .foregroundStyle(isActive ? .primary : .secondary)
                     .onTapGesture {
                         isActive = true
                     }
@@ -92,6 +106,6 @@ struct CheckText: View {
                 .contentTransition(.symbolEffect)
             Text(text)
         }
-        .foregroundColor(check ? .white : .secondary)
+        .foregroundColor(check ? .primary : .secondary)
     }
 }

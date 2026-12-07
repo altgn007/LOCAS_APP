@@ -3,19 +3,22 @@ import SwiftUI
 @main
 struct _LOCASApp: App {
     @StateObject private var appState = AppState()
-    @AppStorage("isShown") var isShown: Bool = false
-    @State static var isSignedIn = false
+
     var body: some Scene {
         WindowGroup {
-            if appState.isSignedIn {
-                MainView()  
-                    .environmentObject(appState)
-            } else {
-                SplashScreenView()
-                    .environmentObject(appState)
+            Group {
+                if appState.showWelcome {
+                    SignInWelcomeView()
+                } else if appState.isSignedIn {
+                    MainView()
+                } else {
+                    SplashScreenView()
+                }
             }
+            .environmentObject(appState)
+            // The design is black-on-white; in dark mode `.primary` turned
+            // labels and buttons white on the forced white backgrounds.
+            .preferredColorScheme(.light)
         }
     }
 }
-
-

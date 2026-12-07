@@ -1,204 +1,164 @@
 import Foundation
 
+enum APIError: LocalizedError {
+    /// The server answered with an error status; `message` is its human-readable reason.
+    case server(status: Int, message: String)
+    case unauthorized(message: String)
+    case invalidResponse
+    case decoding(Error)
+    case transport(Error)
 
-class NetworkManager {
+    var errorDescription: String? {
+        switch self {
+        case .server(_, let message), .unauthorized(let message):
+            return message
+        case .invalidResponse:
+            return "Invalid response from server."
+        case .decoding:
+            return "Unexpected data from server."
+        case .transport(let error):
+            return (error as? URLError)?.code == .notConnectedToInternet
+                ? "You appear to be offline."
+                : "Could not reach the server."
+        }
+    }
+}
+
+extension Notification.Name {
+    /// Posted when an authorized request gets 401: the token expired or the account is gone.
+    static let sessionExpired = Notification.Name("LOCAS.sessionExpired")
+}
+
+/// Thin async/await HTTP client for the LOCAS backend.
+final class NetworkManager {
     static let shared = NetworkManager()
+
+    /// Override with the `LOCAS_API_URL` environment variable in the Xcode scheme,
+    /// e.g. your Mac's LAN address when running on a physical device.
+    let baseURL: URL = {
+        if let override = ProcessInfo.processInfo.environment["LOCAS_API_URL"],
+           let url = URL(string: override) {
+            return url
+        }
+        return URL(string: "http://localhost:3000")!
+    }()
+
+    /// Set by AppState when the user signs in or out.
+    var accessToken: String?
+
+    private let session: URLSession = .shared
+
+    private let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        // The API sends ISO 8601 dates with milliseconds: 2026-12-07T12:23:07.384Z
+        let withFraction = ISO8601DateFormatter()
+        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let string = try decoder.singleValueContainer().decode(String.self)
+            if let date = withFraction.date(from: string) ?? plain.date(from: string) {
+                return date
+            }
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "Bad date: \(string)"))
+        }
+        return decoder
+    }()
+
     private init() {}
-    
-    let baseUrl = "http://localhost:3000"
-    
-    func login(emailOrUsername: String, password: String, completion: @escaping(Result<String, Error>) -> Void) {
-        guard let url = URL(string: "\(baseUrl)/users/login") else {return}
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let body: [String: Any] = [
-            "emailOrUsername": emailOrUsername,
-            "password": password
-        ]
-        
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: .fragmentsAllowed)
-        
-        let task = URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-            
-            guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
-                let errorMessage = "Invalid response from server."
-                if let httpResponse = response as? HTTPURLResponse {
-                                print("HTTP Status Code: \(httpResponse.statusCode)")
-                            }
-                completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-                return
-            }
-            
-            if let data = data {
-                do {
-                    let response = try JSONDecoder().decode(LoginResponse.self, from: data)
-                    print("Login Response: \(response)")
-                    completion(.success(response.token))
-                } catch {
-                    print("Failed to decode response: \(error)")
-                    completion(.failure(error))
-                }
-            } else {
-                let errorMessage = "No data received from server."
-                completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-            }
-        }
 
-        task.resume()
-    }
-    
-    func signup(email: String, password: String, username: String, completion: @escaping(Result<String, Error>) -> Void) {
-        
-        guard let url = URL(string: "\(baseUrl)/users/register") else { return }
-            
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            
-        let body: [String: Any] = [
-            "email": email,
-            "password": password,
-            "username": username
-        ]
-            
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: .fragmentsAllowed)
-            
-        let task = URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-                
-            guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
-                let errorMessage = "Invalid response from server."
-                completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-                return
-            }
-                
-            if let data = data, let responseString = String(data: data, encoding: .utf8) {
-                        print("Response Data: \(responseString)")
-                    }
+    // MARK: - Auth
 
-                    if httpResponse.statusCode == 201 {
-                        completion(.success("The user has been successfully created.")) // Başarılı kayıt
-                    } else if httpResponse.statusCode == 409 {
-                        completion(.failure(NSError(domain: "", code: 409, userInfo: [NSLocalizedDescriptionKey: "Email is already registered."]))) // E-posta zaten kayıtlı
-                    } else if httpResponse.statusCode == 400 {
-                        completion(.failure(NSError(domain: "", code: 400, userInfo: [NSLocalizedDescriptionKey: "Bad request. Check the input data."])))
-                    } else {
-                        completion(.failure(NSError(domain: "", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "Unexpected response from server."])))
-                    }
-        }
-
-        task.resume()
-    }
-    
-    func checkUsername(username: String, completion: @escaping (Result<Bool, Error>) -> Void) {
-        guard let url = URL(string: "\(baseUrl)/users/create-username") else { return }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let body: [String: Any] = ["username": username]
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: .fragmentsAllowed)
-        
-        let task = URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-            
-            guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
-                let errorMessage = "Invalid response from server."
-                if let httpResponse = response as? HTTPURLResponse {
-                    print("HTTP Status Code: \(httpResponse.statusCode)")
-                } else {
-                    print("Failed to get HTTP response.")
-                }
-                completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-                return
-            }
-            
-            print("HTTP Status Code: \(httpResponse.statusCode)")
-            
-            if let data = data {
-                do {
-                    let response = try JSONDecoder().decode(CheckUsernameResponse.self, from: data)
-                    print("Response: \(response)")
-                    completion(.success(response.isAvailable))
-                } catch {
-                    print("Failed to decode response: \(error)")
-                    completion(.failure(error))
-                }
-            } else {
-                let errorMessage = "No data received from server."
-                completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-            }
-        }
-        
-        task.resume()
+    func login(emailOrUsername: String, password: String) async throws -> AuthResponse {
+        try await request("POST", "/auth/login",
+                          body: LoginRequest(emailOrUsername: emailOrUsername, password: password),
+                          authorized: false)
     }
 
-    
-    func checkEmail(email: String, completion: @escaping (Result<Bool, Error>) -> Void) {
-            guard let url = URL(string: "\(baseUrl)/users/check-email") else { return }
-            
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
+    func signup(email: String, password: String, username: String) async throws -> AuthResponse {
+        try await request("POST", "/auth/register",
+                          body: RegisterRequest(email: email, password: password, username: username),
+                          authorized: false)
+    }
+
+    func isEmailAvailable(_ email: String) async throws -> Bool {
+        let response: AvailabilityResponse = try await request(
+            "POST", "/auth/check-email", body: CheckEmailRequest(email: email), authorized: false)
+        return response.available
+    }
+
+    func isUsernameAvailable(_ username: String) async throws -> Bool {
+        let response: AvailabilityResponse = try await request(
+            "POST", "/auth/check-username", body: CheckUsernameRequest(username: username), authorized: false)
+        return response.available
+    }
+
+    func me() async throws -> CurrentUser {
+        try await request("GET", "/users/me")
+    }
+
+    // MARK: - Core
+
+    /// Sends a request and decodes the JSON response.
+    func request<Response: Decodable>(
+        _ method: String,
+        _ path: String,
+        query: [URLQueryItem] = [],
+        body: (any Encodable)? = nil,
+        authorized: Bool = true
+    ) async throws -> Response {
+        let data = try await send(method, path, query: query, body: body, authorized: authorized)
+        do {
+            return try decoder.decode(Response.self, from: data)
+        } catch {
+            throw APIError.decoding(error)
+        }
+    }
+
+    /// Sends a request whose response has no body worth decoding (e.g. 204).
+    @discardableResult
+    func send(
+        _ method: String,
+        _ path: String,
+        query: [URLQueryItem] = [],
+        body: (any Encodable)? = nil,
+        authorized: Bool = true
+    ) async throws -> Data {
+        var components = URLComponents(url: baseURL.appendingPathComponent(path),
+                                       resolvingAgainstBaseURL: false)
+        if !query.isEmpty { components?.queryItems = query }
+        guard let url = components?.url else { throw APIError.invalidResponse }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            
-            let body: [String: Any] = ["email": email]
-            request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: .fragmentsAllowed)
-            
-            let task = URLSession.shared.dataTask(with: request) { data, response, error in
-                if let error = error {
-                    completion(.failure(error))
-                    return
-                }
-                
-                guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
-                    let errorMessage = "Invalid response from server."
-                    completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMessage])))
-                    return
-                }
-                
-                if httpResponse.statusCode == 200 || httpResponse.statusCode == 201 {
-                    completion(.success(true))
-                } else if httpResponse.statusCode == 409 {
-                    completion(.success(false))
-                } else {
-                    completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: "Unexpected response"])))
-                }
-            }
-            task.resume()
+            request.httpBody = try JSONEncoder().encode(body)
         }
-    
-}
+        if authorized, let token = accessToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
 
-struct LoginResponse: Codable {
-    let message: String
-    let token: String
-}
-
-struct SignupResponse: Codable {
-    let message: String
-    let user: User
-}
-
-struct CheckUsernameResponse: Codable {
-    let isAvailable: Bool
-}
-
-struct User: Codable {
-    let username: String
-    let email: String
-    let userid: Int
+        let result: (Data, URLResponse)
+        do {
+            result = try await session.data(for: request)
+        } catch {
+            throw APIError.transport(error)
+        }
+        let (data, response) = result
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        guard (200...299).contains(http.statusCode) else {
+            let message = (try? decoder.decode(APIErrorBody.self, from: data))?.message
+                ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode).capitalized
+            if http.statusCode == 401 {
+                if authorized {
+                    NotificationCenter.default.post(name: .sessionExpired, object: nil)
+                }
+                throw APIError.unauthorized(message: message)
+            }
+            throw APIError.server(status: http.statusCode, message: message)
+        }
+        return data
+    }
 }

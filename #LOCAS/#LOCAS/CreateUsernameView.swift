@@ -5,6 +5,7 @@ struct CreateUsernameView: View {
     @State var password: String
     @Binding  var username: String
     @State private var errorMessage: String?
+    @State private var isLoading = false
     @EnvironmentObject var appState: AppState
     
     var body: some View {
@@ -33,22 +34,8 @@ struct CreateUsernameView: View {
                     .padding()
             }
             
-            SignButton(title: "Continue", action: {
-                if username.count < 3 {
-                    errorMessage = "Username must be at least 3 characters long."
-                } else {
-                    checkUsernameAvailability(username: username) { isAvailable in
-                        if isAvailable {
-                            createUser(email: email, password: password, username: username){
-                                appState.isSignedIn = true
-                            }
-                            
-                        } else {
-                            errorMessage = "Username is already taken."
-                        }
-                    }
-                }
-            })
+            SignButton(title: "Continue", action: createAccount)
+                .disabled(isLoading)
             
             Spacer()
         }
@@ -56,28 +43,32 @@ struct CreateUsernameView: View {
         .padding(.top, 20)
     }
     
-    private func checkUsernameAvailability(username: String, completion: @escaping (Bool) -> Void) {
-        NetworkManager.shared.checkUsername(username: username) { result in DispatchQueue.main.async {
-                switch result {
-                case .success(let isAvailable):
-                    completion(isAvailable)
-                case .failure(let error):
-                    errorMessage = error.localizedDescription
-                }
-            }
+    /// Same rule as the backend: 3-30 characters, letters, digits, "." or "_".
+    private static let usernamePattern = #"^[a-z0-9._]{3,30}$"#
+
+    private func createAccount() {
+        let name = username.trimmingCharacters(in: .whitespaces).lowercased()
+        guard name.count >= 3 else {
+            errorMessage = "Username must be at least 3 characters long."
+            return
         }
-    }
-    
-    private func createUser(email: String, password: String, username: String, completion: @escaping () -> Void) {
-        NetworkManager.shared.signup(email: email, password: password, username: username) { result in
-            DispatchQueue.main.async {
-                switch result {
-                case .success(_):
-                    errorMessage = nil
-                    completion()
-                case .failure(let error):
-                    errorMessage = error.localizedDescription
+        guard name.range(of: Self.usernamePattern, options: .regularExpression) != nil else {
+            errorMessage = "Username can only contain letters, numbers, \".\" and \"_\" (max 30)."
+            return
+        }
+        isLoading = true
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                guard try await NetworkManager.shared.isUsernameAvailable(name) else {
+                    errorMessage = "Username is already taken."
+                    return
                 }
+                let auth = try await NetworkManager.shared.signup(email: email, password: password, username: name)
+                errorMessage = nil
+                appState.signIn(with: auth, remember: true, welcome: false)
+            } catch {
+                errorMessage = error.localizedDescription
             }
         }
     }

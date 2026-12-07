@@ -1,17 +1,23 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @EnvironmentObject var appState: AppState
+
     var body: some View {
         VStack{
-            Text("Welcome, ")
+            Text("Welcome, \(appState.currentUser?.username ?? "")")
                 .font(.largeTitle)
                 .padding()
             Spacer()
+            SignButton(title: "Sign out") {
+                appState.signOut()
+            }
+            .padding()
         }
-        .background(Color.blue)
     }
 }
 
 #Preview {
     ProfileView()
+        .environmentObject(AppState())
 }
