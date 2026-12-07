@@ -25,7 +25,7 @@ struct PasswordTF: View{
             Text(title).padding(.leading)
                 .offset(y: (isActive || !text.isEmpty) ? -50 : 0)
                 .animation(.spring, value: isActive)
-                .foregroundStyle(isActive ? .white: .secondary)
+                .foregroundStyle(isActive ? .primary : .secondary)
                 .onTapGesture {
                     isActive = true
                 }

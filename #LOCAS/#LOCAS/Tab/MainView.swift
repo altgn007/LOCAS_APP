@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct MainView: View {
-    @State var Xoffset = 2 * 70.0
     init() {
             let appearance = UITabBarAppearance()
         
@@ -27,7 +26,7 @@ struct MainView: View {
             TabView {
                 
                 // MARK: - House View
-                NavigationView {
+                NavigationStack {
                     HouseView()
                         .navigationTitle("Home")
                 }
@@ -36,7 +35,7 @@ struct MainView: View {
                 }
                 
                 // MARK: - Search View
-                NavigationView {
+                NavigationStack {
                     SearchView()
                         .navigationTitle("Search")
                 }
@@ -47,7 +46,7 @@ struct MainView: View {
                 }
                 
                 // MARK: - Create View
-                NavigationView {
+                NavigationStack {
                     CreateView()
                         .navigationTitle("Create")
                 }
@@ -57,7 +56,7 @@ struct MainView: View {
                 }
                 
                 // MARK: - Location View
-                NavigationView {
+                NavigationStack {
                     LocationView()
                         .navigationTitle("Location")
                 }
@@ -67,7 +66,7 @@ struct MainView: View {
                 }
                 
                 // MARK: - ProfileView View
-                NavigationView {
+                NavigationStack {
                     ProfileView()
                         .navigationTitle("Profile")
                 }
