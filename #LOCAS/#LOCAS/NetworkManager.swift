@@ -105,9 +105,12 @@ final class NetworkManager {
         _ path: String,
         query: [URLQueryItem] = [],
         body: (any Encodable)? = nil,
+        rawBody: Data? = nil,
+        contentType: String? = nil,
         authorized: Bool = true
     ) async throws -> Response {
-        let data = try await send(method, path, query: query, body: body, authorized: authorized)
+        let data = try await send(method, path, query: query, body: body, rawBody: rawBody,
+                                  contentType: contentType, authorized: authorized)
         do {
             return try decoder.decode(Response.self, from: data)
         } catch {
@@ -122,6 +125,8 @@ final class NetworkManager {
         _ path: String,
         query: [URLQueryItem] = [],
         body: (any Encodable)? = nil,
+        rawBody: Data? = nil,
+        contentType: String? = nil,
         authorized: Bool = true
     ) async throws -> Data {
         var components = URLComponents(url: baseURL.appendingPathComponent(path),
@@ -135,6 +140,9 @@ final class NetworkManager {
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)
+        } else if let rawBody {
+            request.setValue(contentType, forHTTPHeaderField: "Content-Type")
+            request.httpBody = rawBody
         }
         if authorized, let token = accessToken {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
