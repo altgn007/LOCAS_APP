@@ -31,6 +31,17 @@
 		4BE521A02C6CD9E200902EC5 /* CreateUsernameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE5219F2C6CD9E200902EC5 /* CreateUsernameView.swift */; };
 		01F9270E195172FB11442584 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9687ED572CBE3BD09E79CC82 /* KeychainStore.swift */; };
 		F39795BC9762D3F9EEE28378 /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7837836FF55D81BE716CF2A8 /* APIModels.swift */; };
+		EE1B2F908380EB94F1B9D362 /* DomainModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D12C8193B551C4BD0DDA538 /* DomainModels.swift */; };
+		E4B3D403410002C3716F645A /* LocasAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77F5609A84AC3BB5B09D5A4 /* LocasAPI.swift */; };
+		DBC3FECAE3BA2BE6B01B0A3A /* LocasTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A67935AD4B04C67AA79657 /* LocasTheme.swift */; };
+		6E4B7295F29E6FABA359B273 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E063514370A3F5FD2BAB5DE4 /* LocationManager.swift */; };
+		C18BE353A31BEA9F94C7CC0C /* NotificationPoller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50310FCB30B2EE8170A746B7 /* NotificationPoller.swift */; };
+		BE07EEAF60D03F32F0B646E9 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BD3E83529557C42D0F1167 /* NotificationsView.swift */; };
+		BE632DB6EEE47792C89C8357 /* VenueDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC1B3A11264E170EB7C57EE /* VenueDetailView.swift */; };
+		FEE684ED65CB179FDAB49672 /* PostRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B664B390D2BF662CC3411D /* PostRow.swift */; };
+		6B1CE667D1CE84832B1CDAEC /* CommentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ABD043C95E17F2EFB38F495 /* CommentsView.swift */; };
+		B7EB6482980B18CAE27D0D4B /* ProfileComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35608FCC9634298F208A4F2 /* ProfileComponents.swift */; };
+		7387AE51FC1DB20ADD1407F9 /* UserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27AAABA8D3E557727DF1A0EE /* UserProfileView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +70,17 @@
 		4BE5219F2C6CD9E200902EC5 /* CreateUsernameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateUsernameView.swift; sourceTree = "<group>"; };
 		9687ED572CBE3BD09E79CC82 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		7837836FF55D81BE716CF2A8 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
+		2D12C8193B551C4BD0DDA538 /* DomainModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainModels.swift; sourceTree = "<group>"; };
+		C77F5609A84AC3BB5B09D5A4 /* LocasAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocasAPI.swift; sourceTree = "<group>"; };
+		39A67935AD4B04C67AA79657 /* LocasTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocasTheme.swift; sourceTree = "<group>"; };
+		E063514370A3F5FD2BAB5DE4 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		50310FCB30B2EE8170A746B7 /* NotificationPoller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPoller.swift; sourceTree = "<group>"; };
+		27BD3E83529557C42D0F1167 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
+		DAC1B3A11264E170EB7C57EE /* VenueDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueDetailView.swift; sourceTree = "<group>"; };
+		00B664B390D2BF662CC3411D /* PostRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostRow.swift; sourceTree = "<group>"; };
+		8ABD043C95E17F2EFB38F495 /* CommentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentsView.swift; sourceTree = "<group>"; };
+		A35608FCC9634298F208A4F2 /* ProfileComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileComponents.swift; sourceTree = "<group>"; };
+		27AAABA8D3E557727DF1A0EE /* UserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +131,12 @@
 				4BE5219D2C6B927900902EC5 /* AppState.swift */,
 				4BE5219F2C6CD9E200902EC5 /* CreateUsernameView.swift */,
 				AC55CDA775912A378031AD06 /* Networking */,
+				5109B428BA98955588C54751 /* Theme */,
+				9A2D69BD33731848537C1937 /* Location */,
+				219ABBD37195F6A1749C264F /* Notifications */,
+				873C5297E6F65AD392E8B1B9 /* Venue */,
+				60595A20BBBFF2FFAD0D16CD /* Feed */,
+				258CE8E6F1F8B874E90BF1C5 /* Profile */,
 			);
 			path = "#LOCAS";
 			sourceTree = "<group>";
@@ -147,8 +175,61 @@
 			children = (
 				9687ED572CBE3BD09E79CC82 /* KeychainStore.swift */,
 				7837836FF55D81BE716CF2A8 /* APIModels.swift */,
+				2D12C8193B551C4BD0DDA538 /* DomainModels.swift */,
+				C77F5609A84AC3BB5B09D5A4 /* LocasAPI.swift */,
 			);
 			path = Networking;
+			sourceTree = "<group>";
+		};
+		5109B428BA98955588C54751 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				39A67935AD4B04C67AA79657 /* LocasTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		9A2D69BD33731848537C1937 /* Location */ = {
+			isa = PBXGroup;
+			children = (
+				E063514370A3F5FD2BAB5DE4 /* LocationManager.swift */,
+			);
+			path = Location;
+			sourceTree = "<group>";
+		};
+		219ABBD37195F6A1749C264F /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				50310FCB30B2EE8170A746B7 /* NotificationPoller.swift */,
+				27BD3E83529557C42D0F1167 /* NotificationsView.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		873C5297E6F65AD392E8B1B9 /* Venue */ = {
+			isa = PBXGroup;
+			children = (
+				DAC1B3A11264E170EB7C57EE /* VenueDetailView.swift */,
+			);
+			path = Venue;
+			sourceTree = "<group>";
+		};
+		60595A20BBBFF2FFAD0D16CD /* Feed */ = {
+			isa = PBXGroup;
+			children = (
+				00B664B390D2BF662CC3411D /* PostRow.swift */,
+				8ABD043C95E17F2EFB38F495 /* CommentsView.swift */,
+			);
+			path = Feed;
+			sourceTree = "<group>";
+		};
+		258CE8E6F1F8B874E90BF1C5 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				A35608FCC9634298F208A4F2 /* ProfileComponents.swift */,
+				27AAABA8D3E557727DF1A0EE /* UserProfileView.swift */,
+			);
+			path = Profile;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -243,6 +324,17 @@
 				4B9946062C64B35100FFF57C /* ForgotView.swift in Sources */,
 				01F9270E195172FB11442584 /* KeychainStore.swift in Sources */,
 				F39795BC9762D3F9EEE28378 /* APIModels.swift in Sources */,
+				EE1B2F908380EB94F1B9D362 /* DomainModels.swift in Sources */,
+				E4B3D403410002C3716F645A /* LocasAPI.swift in Sources */,
+				DBC3FECAE3BA2BE6B01B0A3A /* LocasTheme.swift in Sources */,
+				6E4B7295F29E6FABA359B273 /* LocationManager.swift in Sources */,
+				C18BE353A31BEA9F94C7CC0C /* NotificationPoller.swift in Sources */,
+				BE07EEAF60D03F32F0B646E9 /* NotificationsView.swift in Sources */,
+				BE632DB6EEE47792C89C8357 /* VenueDetailView.swift in Sources */,
+				FEE684ED65CB179FDAB49672 /* PostRow.swift in Sources */,
+				6B1CE667D1CE84832B1CDAEC /* CommentsView.swift in Sources */,
+				B7EB6482980B18CAE27D0D4B /* ProfileComponents.swift in Sources */,
+				7387AE51FC1DB20ADD1407F9 /* UserProfileView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -382,6 +474,8 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With automatic check-in, #LOCAS checks you in when you arrive at a cafe and out when you leave, even if the app is closed.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "#LOCAS uses your location to show the cafes nearest to you.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -411,6 +505,8 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "With automatic check-in, #LOCAS checks you in when you arrive at a cafe and out when you leave, even if the app is closed.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "#LOCAS uses your location to show the cafes nearest to you.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
