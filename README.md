@@ -18,13 +18,17 @@ The API lives in [LOCAS_APP-Backend](https://github.com/altgn007/LOCAS_APP-Backe
 
 ## Screenshots
 
-<!-- Add simulator screenshots to docs/screenshots/ and list them here:
-| Map | Venue | Home | Profile |
-|-----|-------|------|---------|
-| ![](docs/screenshots/map.png) | ![](docs/screenshots/venue.png) | ![](docs/screenshots/home.png) | ![](docs/screenshots/profile.png) |
--->
+| Sign in | Map | Venue |
+|:-------:|:---:|:-----:|
+| <img src="docs/screenshots/signin.png" width="250" alt="Sign-in screen"> | <img src="docs/screenshots/map.png" width="250" alt="Map of cafes with crowd meters"> | <img src="docs/screenshots/venue.png" width="250" alt="Cafe page with crowd level and friends there"> |
 
-*Coming soon.*
+| Home | Search | Profile |
+|:----:|:------:|:-------:|
+| <img src="docs/screenshots/home.png" width="250" alt="Home with friends now and the feed"> | <img src="docs/screenshots/search.png" width="250" alt="Cafes nearest first"> | <img src="docs/screenshots/profile.png" width="250" alt="Profile with stats and most visited cafes"> |
+
+*Mockups rendered from the SwiftUI layouts with live demo data from the API
+(see [how](docs/screenshots/source/README.md)); simulator screenshots will
+replace them.*
 
 ## Features
 
