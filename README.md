@@ -18,6 +18,11 @@ The API lives in [LOCAS_APP-Backend](https://github.com/altgn007/LOCAS_APP-Backe
 
 ## Screenshots
 
+<p align="center">
+  <img src="docs/screenshots/splash.png" width="250" alt="Launch animation: the pin icon, the LOCAS title, then the onboarding screen with moving bars">
+  <br><sub>Launch: splash, title, onboarding</sub>
+</p>
+
 | Sign in | Map | Venue |
 |:-------:|:---:|:-----:|
 | <img src="docs/screenshots/signin.png" width="250" alt="Sign-in screen"> | <img src="docs/screenshots/map.png" width="250" alt="Map of cafes with crowd meters"> | <img src="docs/screenshots/venue.png" width="250" alt="Cafe page with crowd level and friends there"> |

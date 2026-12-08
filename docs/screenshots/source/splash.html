@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=block" rel="stylesheet">
+<style>
+  /* Replica of SplashScreenView -> launchView -> ContentView (onboarding),
+     drawn as a pure function of time ?t=<seconds> so frames are reproducible. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 393px; height: 852px; overflow: hidden; background: #fff; }
+  body { font-family: Inter, -apple-system, "Segoe UI", sans-serif; color: #000; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; left: 0; width: 393px; height: 852px; overflow: hidden; background: #fff; }
+  .status { position: absolute; top: 0; left: 0; width: 393px; height: 54px; display: flex; align-items: center;
+            justify-content: space-between; padding: 6px 34px 0 50px; font-weight: 600; font-size: 17px; z-index: 5; }
+  .home-ind { position: absolute; top: 839px; left: 129.5px; width: 134px; height: 5px; border-radius: 3px; background: #000; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const t = Number(new URLSearchParams(location.search).get('t') || 0);
+const W = 393, H = 852;
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const easeIn = (x) => x * x * x;                       // .easeIn
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const smooth = (x) => 1 - (1 - x) ** 3;                // .smooth (critically damped, close enough)
+
+const statusBar = `<div class="status"><span>9:41</span><span style="display:flex;gap:6px;align-items:center">
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="#000"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .7 10.3 10.3 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.3A7 7 0 0 0 8 4.1 7 7 0 0 0 3.2 6l1.2 1.3c1-.9 2.2-1.4 3.6-1.4zM8 9.2c.6 0 1.1.2 1.5.6L8 11.4 6.5 9.8c.4-.4.9-.6 1.5-.6z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="rgba(0,0,0,0.4)"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/></svg>
+</span></div>`;
+
+// Seeded random numbers, so every frame agrees on each bar's rhythm.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const bars = Array.from({ length: 50 }, () => ({ period: 1 + rand() * 3, target: 0.33 + rand() * 0.67 }));
+
+// ContentView: headline, text, Get Started, and 50 bars that grow and shrink
+// (repeatForever, autoreverses). The bars start when launchView appears (t=2).
+function onboarding(time) {
+  const areaH = H * 0.33, lineH = H * 0.43;
+  const lines = bars.map(({ period, target }) => {
+    const local = Math.max(0, time - 2) / period;
+    const phase = local % 2 < 1 ? local % 1 : 1 - (local % 1);   // there and back
+    const f = 1 + (target - 1) * easeInOut(phase);
+    // LineSegment draws f of the frame, then scaleEffect(y: f) shrinks it again.
+    return `<div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:${areaH}px">
+      <div style="width:5px;height:${Math.min(areaH, lineH * f * f)}px;background:#000"></div></div>`;
+  }).join('');
+  return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;padding-top:${54 + 20}px">
+    <div style="font-size:45px;font-weight:800;line-height:1.12;padding:0 30px;letter-spacing:-0.6px">Discover and Share Your Favorite Cafes</div>
+    <div style="font-size:18px;line-height:26px;padding:0 30px">Create, connect, and capture moments at the most aesthetic cafes. Enjoy finding and sharing hidden gems with friends</div>
+    <div style="flex:1"></div>
+    <div style="margin-left:30px;height:50px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 25px;font-weight:700;font-size:17px">
+      Get Started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+    <div style="height:${100 - 20}px"></div>
+    <div style="display:flex;gap:5px;height:${areaH}px;align-items:flex-end">${lines}</div>
+  </div>`;
+}
+
+let html = '';
+if (t < 2) {
+  // SplashScreenView: icon 150pt, scale 0.8 -> 0.9 and opacity 0.5 -> 1 (easeIn, 1.2 s)
+  const p = easeIn(clamp(t / 1.2));
+  html = `<div class="layer" style="top:0">${statusBar}
+    <img src="icon.png" style="position:absolute;left:${W / 2 - 75}px;top:${H / 2 - 75}px;width:150px;height:150px;
+      transform:scale(${0.8 + 0.1 * p});opacity:${0.5 + 0.5 * p}"></div>`;
+} else {
+  // launchView: "LOCAS" falls into place (opacity 0 -> 1, offset -50 -> 0, scale 1.9 -> 1, smooth 2 s),
+  // then at t=4 everything slides up by one screen (linear 1 s) to reveal the onboarding.
+  const p = smooth(clamp((t - 2) / 2));
+  const slide = clamp(t - 4);
+  const textOpacity = p * (1 - slide);
+  html = `<div class="layer" style="top:${-H * slide}px">
+      <div style="position:absolute;left:0;right:0;top:${H / 2 - 100 - 50 * (1 - p)}px;transform:translateY(-50%) scale(${1.9 - 0.9 * p});
+        text-align:center;font-size:70px;font-weight:800;letter-spacing:-1px;opacity:${textOpacity}">LOCAS</div></div>
+    <div class="layer" style="top:${H - H * slide}px">${onboarding(t)}</div>${statusBar}`;
+}
+document.getElementById('root').innerHTML = html + '<div class="home-ind"></div>';
+</script>
+</body>
+</html>

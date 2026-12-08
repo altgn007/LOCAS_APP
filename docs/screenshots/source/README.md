@@ -18,5 +18,15 @@ msedge --headless=new --hide-scrollbars --force-device-scale-factor=3 \
   --screenshot=map.png "file:///<absolute path>/screens.html?screen=map"
 ```
 
+`splash.png` is an animated PNG of the launch sequence (`SplashScreenView` →
+`launchView` → `ContentView`). `splash.html?t=<seconds>` draws one moment of it;
+`render_frames.py` captures 12 frames per second and `make_apng.py` joins them
+(Python standard library only):
+
+```bash
+python render_frames.py 12 9 1.5     # fps, seconds, scale -> frames/
+python make_apng.py frames 12 ../splash.png
+```
+
 `data.json` and `data.js` are not committed. Map tiles
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
